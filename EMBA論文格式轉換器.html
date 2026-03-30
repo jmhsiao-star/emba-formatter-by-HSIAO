@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎀 EMBA論文格式轉換器 | 蕭瑞民老師提供</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Caveat:wght@600;700&display=swap');
+
+:root {
+  --pink:#FFB7C5; --rose:#E8739A; --peach:#FFD9CC;
+  --lav:#C9B8E8;  --mint:#B8E8D8; --cream:#FFF8F0;
+  --brown:#6B4C3B; --dark:#3D2B1F;
+  --shadow:rgba(232,115,154,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Noto Sans TC',sans-serif;
+  background:linear-gradient(135deg,#FFE4EC 0%,#F0E6FF 50%,#E6F5FF 100%);
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(circle at 10% 20%,rgba(255,183,197,.35) 0%,transparent 50%),
+    radial-gradient(circle at 90% 80%,rgba(201,184,232,.35) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;animation:twinkle 3s ease-in-out infinite;opacity:0;}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+.wrapper{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:30px 20px 60px;}
+
+/* Header */
+.header{text-align:center;margin-bottom:36px;animation:fadeDown .8s ease both;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+.mascot{font-size:70px;display:block;line-height:1;margin-bottom:8px;animation:bounce 2.5s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.header h1{font-family:'Noto Serif TC',serif;font-size:clamp(22px,4vw,32px);color:var(--dark);letter-spacing:2px;}
+.hl{background:linear-gradient(135deg,var(--rose),var(--lav));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tagline{display:inline-block;margin-top:10px;font-family:'Caveat',cursive;font-size:18px;color:var(--rose);background:rgba(255,255,255,.7);border:2px dashed var(--pink);border-radius:20px;padding:4px 18px;}
+.teacher-badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:linear-gradient(135deg,#FFE4EC,#E8D5FF);border:1.5px solid var(--lav);border-radius:30px;padding:6px 18px;font-size:13px;color:var(--brown);font-weight:600;letter-spacing:1px;box-shadow:0 2px 10px var(--shadow);}
+
+/* Card */
+.card{background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-radius:24px;padding:28px 32px;margin-bottom:22px;border:1.5px solid rgba(255,183,197,.4);box-shadow:0 8px 32px var(--shadow);animation:fadeUp .7s ease both;}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}.card:nth-child(4){animation-delay:.3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.card-title{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:700;color:var(--dark);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.cicon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.c-pink{background:linear-gradient(135deg,#FFB7C5,#FF8FAB);}
+.c-lav {background:linear-gradient(135deg,#C9B8E8,#A78BDA);}
+.c-mint{background:linear-gradient(135deg,#B8E8D8,#7DD5B8);}
+.c-gold{background:linear-gradient(135deg,#FFD700,#FFA500);}
+
+/* Upload */
+.upload-zone{border:3px dashed var(--pink);border-radius:18px;padding:44px 24px;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.upload-zone::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,183,197,.15),rgba(201,184,232,.15));opacity:0;transition:opacity .3s;}
+.upload-zone:hover::before,.upload-zone.drag-over::before{opacity:1;}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--rose);transform:scale(1.01);box-shadow:0 8px 24px var(--shadow);}
+.up-emoji{font-size:50px;display:block;margin-bottom:10px;}
+.up-text{font-size:15px;color:var(--brown);font-weight:600;}
+.up-sub{font-size:12px;color:#aaa;margin-top:5px;}
+#fileInput{display:none;}
+
+.file-info{display:none;align-items:center;gap:10px;margin-top:14px;background:linear-gradient(135deg,rgba(255,183,197,.2),rgba(201,184,232,.2));border-radius:12px;padding:10px 16px;border:1.5px solid var(--pink);}
+.file-info.show{display:flex;}
+.file-name{font-size:13px;color:var(--dark);font-weight:600;flex:1;word-break:break-all;}
+.file-rm{background:none;border:none;cursor:pointer;font-size:16px;color:#ccc;transition:color .2s;}
+.file-rm:hover{color:var(--rose);}
+
+/* Inputs */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+.lbl{display:block;font-size:12px;font-weight:600;color:var(--brown);margin-bottom:5px;}
+.cinput,.cselect{width:100%;padding:9px 13px;border:2px solid var(--pink);border-radius:11px;font-family:'Noto Sans TC',sans-serif;font-size:13px;color:var(--dark);background:rgba(255,255,255,.8);outline:none;transition:all .2s;}
+.cinput:focus,.cselect:focus{border-color:var(--rose);box-shadow:0 0 0 3px rgba(232,115,154,.15);}
+
+/* Convert button */
+.btn-go{display:block;width:100%;padding:17px;border:none;border-radius:16px;background:linear-gradient(135deg,var(--rose) 0%,var(--lav) 100%);color:#fff;font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(232,115,154,.4);position:relative;overflow:hidden;}
+.btn-go::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transition:left .5s;}
+.btn-go:hover::after{left:100%;}
+.btn-go:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(232,115,154,.5);}
+.btn-go:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:0 4px 12px rgba(0,0,0,.1);}
+
+/* Tips */
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:18px;}
+.tip{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--brown);}
+
+/* Progress */
+.prog{display:none;margin-top:16px;}
+.prog.show{display:block;}
+.prog-out{background:rgba(255,183,197,.3);border-radius:8px;height:9px;overflow:hidden;margin-bottom:7px;}
+.prog-in{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--rose),var(--lav));width:0%;transition:width .4s ease;}
+.prog-msg{font-size:12px;color:var(--brown);text-align:center;}
+
+/* Output */
+#outputSec{display:none;}
+#outputSec.show{display:block;}
+.out-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.btn-act{flex:1;min-width:130px;padding:11px 16px;border:2px solid var(--pink);border-radius:12px;background:#fff;color:var(--brown);font-family:'Noto Sans TC',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px;}
+.btn-act:hover{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;border-color:transparent;transform:translateY(-2px);box-shadow:0 5px 14px var(--shadow);}
+.btn-act.prime{background:linear-gradient(135deg,#4CAF8A,#2E9B6F);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(46,155,111,.35);}
+.btn-act.prime:hover{filter:brightness(1.08);}
+.btn-act.prime:hover{filter:brightness(1.08);}
+
+/* Preview */
+#previewBox{background:#fff;border:2px solid rgba(255,183,197,.5);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.06);}
+.prev-hdr{background:linear-gradient(135deg,rgba(255,183,197,.3),rgba(201,184,232,.3));padding:10px 18px;border-bottom:1px solid rgba(255,183,197,.3);display:flex;align-items:center;gap:7px;font-size:12px;color:var(--brown);font-weight:600;}
+#docOut{padding:48px 56px;font-family:'標楷體','DFKai-SB','BiauKai',serif;font-size:14pt;line-height:2;color:#000;min-height:300px;max-height:580px;overflow-y:auto;}
+#docOut h1{text-align:center;font-size:20pt;font-weight:bold;margin:22px 0 10px;line-height:1.5;}
+#docOut h2{font-size:17pt;font-weight:bold;margin:18px 0 7px;}
+#docOut h3{font-size:15pt;font-weight:bold;margin:14px 0 5px;}
+#docOut p{text-indent:2em;margin-bottom:7px;text-align:justify;}
+#docOut .kw{text-indent:0;font-weight:bold;}
+#docOut table{width:100%;border-collapse:collapse;margin:14px 0;font-size:12pt;}
+#docOut th{border-top:2px solid #000;border-bottom:1px solid #000;padding:5px 9px;text-align:center;font-weight:bold;}
+#docOut td{padding:4px 9px;text-align:center;}
+#docOut tr:last-child td{border-bottom:2px solid #000;}
+#docOut::-webkit-scrollbar{width:5px;}
+#docOut::-webkit-scrollbar-thumb{background:var(--pink);border-radius:3px;}
+
+/* Error */
+.erbox{display:none;background:linear-gradient(135deg,#FFE4EC,#FFF0F3);border:2px solid var(--pink);border-radius:12px;padding:14px 18px;color:#C0304A;font-size:13px;margin-top:14px;align-items:flex-start;gap:8px;}
+.erbox.show{display:flex;}
+
+/* Footer */
+.footer{text-align:center;margin-top:44px;color:rgba(107,76,59,.5);font-size:12px;line-height:1.9;}
+
+@media(max-width:600px){
+  .card{padding:18px 16px;}
+  #docOut{padding:20px 16px;}
+  .btn-go{font-size:15px;}
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="mascot">📚</span>
+    <h1>EMBA論文格式<span class="hl">轉換器</span></h1>
+    <div class="tagline">✨ 上傳論文，一鍵套用EMBA格式 ✨</div>
+    <br>
+    <div class="teacher-badge">🎓 蕭瑞民老師提供</div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <div class="card-title"><div class="cicon c-pink">📄</div>第一步：上傳你的論文</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".docx,.doc,.txt">
+      <span class="up-emoji" id="upEmoji">🌸</span>
+      <div class="up-text">拖曳檔案到這裡，或點擊上傳</div>
+      <div class="up-sub">支援格式：.docx / .doc / .txt</div>
+    </div>
+    <div class="file-info" id="fileInfo">
+      <span style="font-size:24px">📋</span>
+      <span class="file-name" id="fileName">—</span>
+      <button class="file-rm" id="rmBtn">✕</button>
+    </div>
+    <div class="erbox" id="erBox"><span>⚠️</span><span id="erMsg"></span></div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <div class="card-title"><div class="cicon c-lav">⚙️</div>第二步：填寫基本資訊</div>
+    <div class="grid2">
+      <div>
+        <label class="lbl">🏫 校院系所</label>
+        <input class="cinput" id="institute" placeholder="例：國立宜蘭大學 EMBA" value="國立宜蘭大學人文及管理學院高階經營管理碩士在職專班">
+      </div>
+      <div>
+        <label class="lbl">✍️ 研究生姓名</label>
+        <input class="cinput" id="studentName" placeholder="你的名字">
+      </div>
+      <div>
+        <label class="lbl">👩‍🏫 指導教授</label>
+        <input class="cinput" id="advisor" value="蕭瑞民老師" placeholder="指導教授姓名">
+      </div>
+      <div>
+        <label class="lbl">📅 畢業年月</label>
+        <input class="cinput" id="gradDate" placeholder="例：中華民國一一四年七月" value="中華民國一一四年七月">
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="card">
+    <div class="card-title"><div class="cicon c-mint">🪄</div>第三步：一鍵轉換</div>
+    <div class="tips">
+      <div class="tip">🌸 自動識別章節架構</div>
+      <div class="tip">🌸 標楷體 14pt 雙倍行距</div>
+      <div class="tip">🌸 自動加入封面頁格式</div>
+      <div class="tip">🌸 三線表格式自動套用</div>
+    </div>
+    <button class="btn-go" id="btnGo" disabled>🌟 開始格式轉換</button>
+    <div class="prog" id="prog">
+      <div class="prog-out"><div class="prog-in" id="progBar"></div></div>
+      <div class="prog-msg" id="progMsg">準備中…</div>
+    </div>
+  </div>
+
+  <!-- Output -->
+  <div class="card" id="outputSec">
+    <div class="card-title"><div class="cicon c-gold">🎉</div>轉換完成！</div>
+    <div class="out-btns">
+      <button class="btn-act prime" id="btnWord">📥 下載 Word 檔案</button>
+      <button class="btn-act" id="btnPrint">🖨️ 列印 / 存PDF</button>
+      <button class="btn-act" id="btnCopy">📋 複製全文</button>
+      <button class="btn-act" id="btnReset">🔄 重新開始</button>
+    </div>
+    <div id="previewBox">
+      <div class="prev-hdr">📑 EMBA格式預覽（列印後即為PDF格式）</div>
+      <div id="docOut"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div>🎀 EMBA論文格式轉換器 v1.0</div>
+    <div>🎓 蕭瑞民老師提供 · 國立宜蘭大學 EMBA 專用工具</div>
+    <div style="font-size:11px;margin-top:4px;opacity:.6;">最終論文格式仍請依指導教授指示確認，本工具僅供格式輔助參考。</div>
+  </div>
+
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('stars');
+  const e=['✨','⭐','🌸','💫','🌟','❀','💕','✿'];
+  for(let i=0;i<20;i++){
+    const s=document.createElement('span');
+    s.className='star';
+    s.textContent=e[i%e.length];
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${12+Math.random()*12}px;animation-delay:${Math.random()*4}s;animation-duration:${2+Math.random()*3}s;`;
+    c.appendChild(s);
+  }
+})();
+
+let rawText='', curFile=null;
+const uploadZone=document.getElementById('uploadZone');
+const fileInput=document.getElementById('fileInput');
+const fileInfo=document.getElementById('fileInfo');
+const fileName=document.getElementById('fileName');
+const upEmoji=document.getElementById('upEmoji');
+const btnGo=document.getElementById('btnGo');
+const prog=document.getElementById('prog');
+const progBar=document.getElementById('progBar');
+const progMsg=document.getElementById('progMsg');
+const outputSec=document.getElementById('outputSec');
+const docOut=document.getElementById('docOut');
+const erBox=document.getElementById('erBox');
+const erMsg=document.getElementById('erMsg');
+
+// Upload
+uploadZone.addEventListener('click',()=>fileInput.click());
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag-over');upEmoji.textContent='🌺';});
+uploadZone.addEventListener('dragleave',()=>{uploadZone.classList.remove('drag-over');upEmoji.textContent='🌸';});
+uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('drag-over');upEmoji.textContent='🌸';const f=e.dataTransfer.files[0];if(f)handleFile(f);});
+fileInput.addEventListener('change',()=>{if(fileInput.files[0])handleFile(fileInput.files[0]);});
+document.getElementById('rmBtn').addEventListener('click',resetUpload);
+
+function handleFile(f){
+  const ext=f.name.split('.').pop().toLowerCase();
+  if(!['docx','doc','txt'].includes(ext)){showErr('請上傳 .docx / .doc / .txt 格式 🙏');return;}
+  hideErr();curFile=f;fileName.textContent=f.name;fileInfo.classList.add('show');upEmoji.textContent='⏳';
+  if(ext==='txt'){
+    const r=new FileReader();
+    r.onload=e=>{rawText=e.target.result;btnGo.disabled=false;upEmoji.textContent='✅';};
+    r.readAsText(f,'UTF-8');
+  } else {
+    const r=new FileReader();
+    r.onload=async e=>{
+      try{
+        const res=await mammoth.extractRawText({arrayBuffer:e.target.result});
+        rawText=res.value;btnGo.disabled=false;upEmoji.textContent='✅';
+      }catch{showErr('無法讀取檔案，請確認是有效的 Word 文件 😅');resetUpload();}
+    };
+    r.readAsArrayBuffer(f);
+  }
+}
+function resetUpload(){rawText='';curFile=null;fileInput.value='';fileInfo.classList.remove('show');upEmoji.textContent='🌸';btnGo.disabled=true;}
+function showErr(m){erMsg.textContent=m;erBox.classList.add('show');}
+function hideErr(){erBox.classList.remove('show');}
+function setProg(pct,msg){progBar.style.width=pct+'%';progMsg.textContent=msg;}
+
+// Convert
+btnGo.addEventListener('click',async()=>{
+  if(!rawText){showErr('請先上傳論文檔案 💖');return;}
+  hideErr();btnGo.disabled=true;prog.classList.add('show');outputSec.classList.remove('show');
+  setProg(10,'📖 讀取論文內容中…');
+
+  const inst=document.getElementById('institute').value||'國立宜蘭大學人文及管理學院高階經營管理碩士在職專班';
+  const stu =document.getElementById('studentName').value||'○○○';
+  const adv =document.getElementById('advisor').value||'蕭瑞民老師';
+  const gd  =document.getElementById('gradDate').value||'中華民國一一四年七月';
+
+  const textAPI=rawText.length>8000?rawText.substring(0,8000)+'\n\n[原文過長，已截取前段]':rawText;
+  setProg(30,'🤖 AI分析論文結構中…');
+
+  const prompt=`你是EMBA論文格式整理助手。請將以下論文整理成國立宜蘭大學EMBA格式，輸出HTML（不含<!DOCTYPE>/<html>/<head>等外層標籤）。
+
+格式規定：
+- 章：<h1 class="chapter">第壹章　名稱</h1>（壹貳參肆伍）
+- 節：<h2>第一節　名稱</h2>
+- 小節：<h3>一、名稱</h3>
+- 內文：<p>文字</p>（首行縮排2字元）
+- 關鍵詞：<p class="kw">關鍵詞：xxx</p>
+- 表格：三線表格式 <table><thead><tr><th>欄位</th>...</tr></thead><tbody><tr><td>資料</td>...</tr></tbody></table>
+
+原文：
+${textAPI}
+
+請識別章節並輸出完整HTML，盡量保留原文內容，不足的章節標題請補充。`;
+
+  try{
+    setProg(50,'✨ 套用EMBA格式規範中…');
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    setProg(75,'📝 生成排版中…');
+    const data=await resp.json();
+    if(data.error) throw new Error(data.error.message);
+    const aiHTML=data.content.map(b=>b.text||'').join('');
+    setProg(90,'🎨 完成排版…');
+    docOut.innerHTML=cover(inst,stu,adv,gd)+aiHTML;
+    done();
+  }catch(e){
+    console.error(e);
+    docOut.innerHTML=cover(inst,stu,adv,gd)+basicFmt(rawText);
+    done();
+    showErr('AI服務暫時忙碌，已套用基本格式。稍後可重新嘗試 AI 完整格式化 😊');
+  }
+});
+
+function done(){
+  setProg(100,'🎉 完成！');
+  setTimeout(()=>{prog.classList.remove('show');outputSec.classList.add('show');outputSec.scrollIntoView({behavior:'smooth'});btnGo.disabled=false;},700);
+}
+
+function cover(inst,stu,adv,gd){
+  return `<div style="text-align:center;padding-bottom:40px;border-bottom:1px solid #ddd;margin-bottom:40px;">
+<p style="text-indent:0;font-size:18pt;font-weight:bold;margin:10px 0;">${inst}</p>
+<p style="text-indent:0;font-size:18pt;font-weight:bold;margin:6px 0;">碩士論文</p>
+<p style="text-indent:0;font-size:14pt;margin:5px 0;">Master Program in Executive Master of Business Administration</p>
+<p style="text-indent:0;font-size:14pt;margin:5px 0;">National Ilan University　　Master Thesis</p>
+<br>
+<p style="text-indent:0;font-size:14pt;margin:6px 0;">研究生：${stu}</p>
+<p style="text-indent:0;font-size:14pt;margin:6px 0;">指導教授：${adv}</p>
+<br>
+<p style="text-indent:0;font-size:14pt;margin:6px 0;">${gd}</p>
+</div>`;
+}
+
+function basicFmt(text){
+  return text.split('\n').filter(l=>l.trim()).map(l=>{
+    const t=l.trim();
+    if(/^第[壹貳參肆伍一二三四五六七八九十]章/.test(t)) return `<h1 class="chapter">${t}</h1>`;
+    if(/^第[一二三四五六七八九十]節/.test(t)) return `<h2>${t}</h2>`;
+    if(/^[一二三四五六七八九十]、/.test(t)) return `<h3>${t}</h3>`;
+    if(/^關鍵[詞字]/.test(t)) return `<p class="kw">${t}</p>`;
+    return `<p>${t}</p>`;
+  }).join('') || '<p>（請確認上傳的論文格式）</p>';
+}
+
+// Output buttons
+document.getElementById('btnPrint').addEventListener('click',()=>{
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>EMBA論文</title>
+<style>
+@page{size:A4;margin:2cm 2.5cm;}
+body{font-family:'標楷體','DFKai-SB','BiauKai',serif;font-size:14pt;line-height:2;color:#000;}
+h1{text-align:center;font-size:20pt;font-weight:bold;margin:22px 0 10px;}
+h2{font-size:17pt;font-weight:bold;margin:18px 0 7px;}
+h3{font-size:15pt;font-weight:bold;margin:14px 0 5px;}
+p{text-indent:2em;margin-bottom:7px;text-align:justify;}
+.kw{text-indent:0;font-weight:bold;}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:12pt;}
+th{border-top:2px solid #000;border-bottom:1px solid #000;padding:5px 9px;text-align:center;font-weight:bold;}
+td{padding:4px 9px;text-align:center;}
+tr:last-child td{border-bottom:2px solid #000;}
+</style></head><body>${docOut.innerHTML}</body></html>`);
+  w.document.close();w.focus();setTimeout(()=>w.print(),500);
+});
+
+// Word download
+document.getElementById('btnWord').addEventListener('click', async () => {
+  const btn = document.getElementById('btnWord');
+  const orig = btn.innerHTML;
+  btn.innerHTML = '⏳ 產生中…'; btn.disabled = true;
+
+  try {
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType,
+            Table, TableRow, TableCell, BorderStyle, WidthType, VerticalAlign } = docx;
+
+    const inst = document.getElementById('institute').value || '國立宜蘭大學人文及管理學院高階經營管理碩士在職專班';
+    const stu  = document.getElementById('studentName').value || '○○○';
+    const adv  = document.getElementById('advisor').value    || '蕭瑞民老師';
+    const gd   = document.getElementById('gradDate').value   || '中華民國一一四年七月';
+
+    const titleText = document.querySelector('#docOut h1, #docOut .chapter')?.textContent || '論文題目';
+
+    // Helper functions
+    function bodyPara(text, opts = {}) {
+      return new Paragraph({
+        alignment: AlignmentType.JUSTIFIED,
+        spacing: { line: 480, lineRule: 'atLeast', before: 0, after: 0 },
+        indent: opts.noIndent ? {} : { firstLine: 560 },
+        children: [new TextRun({ text: text || '', size: 28, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } })]
+      });
+    }
+    function ch(text) {
+      return new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { line: 720, lineRule: 'auto', before: 200, after: 200 },
+        children: [new TextRun({ text, bold: true, size: 40, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } })]
+      });
+    }
+    function sec(text) {
+      return new Paragraph({
+        spacing: { line: 480, lineRule: 'atLeast', before: 120, after: 60 },
+        children: [new TextRun({ text, bold: true, size: 32, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } })]
+      });
+    }
+    function subsec(text) {
+      return new Paragraph({
+        spacing: { line: 480, lineRule: 'atLeast', before: 80, after: 0 },
+        children: [new TextRun({ text, bold: true, size: 28, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } })]
+      });
+    }
+    function blk() { return new Paragraph({ children: [new TextRun({ text: '', size: 28 })] }); }
+    function ctr(text, sz = 28, bold = false) {
+      return new Paragraph({
+        alignment: AlignmentType.CENTER,
+        spacing: { line: 480, lineRule: 'atLeast' },
+        children: [new TextRun({ text, size: sz, bold, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } })]
+      });
+    }
+
+    // Parse docOut HTML into paragraphs
+    const nodes = Array.from(document.getElementById('docOut').childNodes);
+    const children = [];
+
+    // Cover page
+    children.push(ctr(inst, 32, true));
+    children.push(ctr('碩士論文', 32, true));
+    children.push(ctr('Master Program in Executive Master of Business Administration', 28));
+    children.push(ctr('National Ilan University　　Master Thesis', 28));
+    children.push(blk());
+    children.push(ctr('研究生：' + stu, 28));
+    children.push(ctr('指導教授：' + adv, 28));
+    children.push(blk());
+    children.push(ctr(gd, 28));
+    // Page break after cover
+    children.push(new Paragraph({ pageBreakBefore: true, children: [new TextRun('')] }));
+
+    // Parse nodes from docOut
+    function nodeToParas(el) {
+      if (!el) return [];
+      const tag = el.tagName ? el.tagName.toLowerCase() : '';
+      const text = el.textContent ? el.textContent.trim() : '';
+      if (!text) return [];
+
+      if (tag === 'h1') return [ch(text)];
+      if (tag === 'h2') return [sec(text)];
+      if (tag === 'h3') return [subsec(text)];
+      if (tag === 'p') {
+        const cls = el.className || '';
+        if (cls.includes('kw')) return [bodyPara(text, { noIndent: true })];
+        return [bodyPara(text)];
+      }
+      if (tag === 'table') {
+        const rows = [];
+        const trEls = el.querySelectorAll('tr');
+        const TOP  = { style: BorderStyle.SINGLE, size: 12, color: '000000' };
+        const MID  = { style: BorderStyle.SINGLE, size: 4,  color: '000000' };
+        const BOT  = { style: BorderStyle.SINGLE, size: 12, color: '000000' };
+        const NOB  = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+
+        trEls.forEach((tr, ri) => {
+          const isHeader = tr.closest('thead') !== null;
+          const isLast   = ri === trEls.length - 1;
+          const cells = [];
+          tr.querySelectorAll('th, td').forEach(cell => {
+            let top = NOB, bot = NOB;
+            if (isHeader) { top = TOP; bot = MID; }
+            else if (isLast) { bot = BOT; }
+            cells.push(new TableCell({
+              borders: { top, bottom: bot, left: NOB, right: NOB },
+              margins: { top: 60, bottom: 60, left: 100, right: 100 },
+              verticalAlign: VerticalAlign.CENTER,
+              children: [new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [new TextRun({
+                  text: cell.textContent.trim(),
+                  bold: isHeader,
+                  size: 20,
+                  font: { ascii: 'Times New Roman', eastAsia: '標楷體' }
+                })]
+              })]
+            }));
+          });
+          if (cells.length) rows.push(new TableRow({ children: cells }));
+        });
+        if (rows.length) return [new Table({ rows, width: { size: 9026, type: WidthType.DXA } }), blk()];
+        return [];
+      }
+      if (tag === 'div') {
+        const result = [];
+        el.childNodes.forEach(child => result.push(...nodeToParas(child)));
+        return result;
+      }
+      return [];
+    }
+
+    document.querySelectorAll('#docOut > *').forEach(el => {
+      children.push(...nodeToParas(el));
+    });
+
+    // Build document
+    const doc = new Document({
+      styles: {
+        default: { document: { run: { size: 28, font: { ascii: 'Times New Roman', eastAsia: '標楷體' } } } }
+      },
+      sections: [{
+        properties: {
+          page: {
+            size: { width: 11906, height: 16838 },
+            margin: { top: 1134, bottom: 1134, left: 1418, right: 1418 }
+          }
+        },
+        children
+      }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    const safeName = (stu || '論文').replace(/[^\w一-鿿]/g, '_');
+    saveAs(blob, `EMBA論文_${safeName}_格式化.docx`);
+    btn.innerHTML = '✅ 下載成功！';
+    setTimeout(() => { btn.innerHTML = orig; btn.disabled = false; }, 2500);
+  } catch (err) {
+    console.error('Word產生失敗:', err);
+    btn.innerHTML = '❌ 失敗，請再試';
+    btn.disabled = false;
+    setTimeout(() => { btn.innerHTML = orig; }, 3000);
+  }
+});
+
+document.getElementById('btnCopy').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(docOut.innerText);
+    const b=document.getElementById('btnCopy');
+    const o=b.innerHTML;b.innerHTML='✅ 已複製！';
+    setTimeout(()=>{b.innerHTML=o;},2000);
+  }catch{showErr('請手動選取文字後複製 😅');}
+});
+
+document.getElementById('btnReset').addEventListener('click',()=>{
+  outputSec.classList.remove('show');prog.classList.remove('show');
+  resetUpload();hideErr();docOut.innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>
